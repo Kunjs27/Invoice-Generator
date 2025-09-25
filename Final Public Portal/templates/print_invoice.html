@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice #{{ invoice[0] }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 1rem;
+      background: #f9f9f9; color: #333;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .invoice-box {
+      background: #fff;
+      max-width: 800px; margin: auto;
+      padding: 1.5rem;
+      border: 1px solid #000; border-radius: 5px;
+    }
+    .title {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+    .header, .address-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+    .box {
+      flex: 1 1 48%;
+      border: 1px solid #000;
+      padding: .75rem;
+    }
+    .meta div {
+      display: flex;
+      justify-content: space-between;
+      font-size: .9rem;
+      margin-bottom: .25rem;
+    }
+    .table-wrapper { overflow-x: auto; margin-bottom: 1rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #000;
+      padding: .5rem;
+      font-size: .9rem;
+    }
+    th { background: #f0f0f0; }
+    tfoot td {
+      font-weight: bold;
+      text-align: right;
+    }
+    .section {
+      margin-top: 1rem;
+      font-size: .9rem;
+    }
+    .print-btn {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+    .print-btn button {
+      padding: .5rem 1.5rem;
+      font-size: 1rem;
+      border: 1px solid #666;
+      background: #eee;
+      cursor: pointer;
+    }
+    @media print {
+      .print-btn { display: none; }
+      body { background: #fff; padding: 0; }
+      .invoice-box { margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice-box">
+    {% if gst_applied %}
+    <div class="title">Tax Invoice</div>
+    {% else %}
+    <div class="title">BILL OF SUPPLY</div>
+    {% endif %}
+    <div class="header">
+      <div class="box">
+        <strong>Bill From</strong><br>
+        {{ invoice[1] }}<br>
+        {{ address }}<br>
+        PAN/IT No: {{ pan }}<br>
+        Email: {{ email }}<br>
+        {% if gstin %}
+          GSTIN: {{ gstin }}<br>
+        {% endif %}
+      </div>
+      <div class="box meta">
+        <div><span>Invoice No.</span><span>{{ display_id }}</span></div>
+        <div><span>Dated</span><span>{{ invoice[3] }}</span></div>
+        <div><span>Mode/Terms</span><span>–</span></div>
+        <div><span>POC Name</span><span>–</span></div>
+        <div><span>References</span><span>–</span></div>
+      </div>
+    </div>
+
+    <div class="address-row">
+      <div class="box">
+        <strong>3FolksMedia</strong><br>
+        S-001, Raghuleela Mall, Boraspda Road<br>
+        Kandivali West, Mumbai – 400067<br>
+        PAN: AACFZ6393B<br>
+        State Name: Maharashtra, Code: 27
+      </div>
+      <div class="box"></div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Sl No.</th>
+            <th>Description</th>
+            <th>Qty</th>
+            <th>Rate (₹)</th>
+            <th>Unit</th>
+            <th>Amount (Without GST)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ item[0] }}</td>
+            <td>{{ item[1] }}</td>
+            <td>{{ "%.2f"|format(item[2]) }}</td>
+            <td>–</td>
+            <td>{{ "%.2f"|format(item[3]) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          {% if gst_applied %}
+            {% if invoice_state == 'maharashtra' %}
+              <tr>
+                <td colspan="5">CGST (9%)</td>
+                <td>₹ {{ "%.2f"|format(gst_cgst) }}</td>
+              </tr>
+              <tr>
+                <td colspan="5">SGST (9%)</td>
+                <td>₹ {{ "%.2f"|format(gst_sgst) }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5">IGST (18%)</td>
+                <td>₹ {{ "%.2f"|format(gst_amount) }}</td>
+              </tr>
+            {% endif %}
+          {% endif %}
+          <tr>
+          <td colspan="5">TDS (2%)</td>
+          <td>₹ {{ "%.2f"|format(tds_value) }}</td>
+         </tr>
+          <tr>
+            <td colspan="5">Total Amount</td>
+            <td>₹ {{ "%.2f"|format(invoice[6]) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="section">
+      <strong>Amount Chargeable (in words):</strong><br>
+      {{ invoice_words }}
+    </div>
+
+    <div class="section">
+      <strong>Payment Details:</strong><br>
+      Account Name: {{ account_name }}<br>
+      Bank Name: {{ bank_name }}<br>
+      Account No: {{ account_no }}<br>
+      IFSC Code: {{ ifsc }}<br>
+      UPI ID: {{ upi }}
+    </div>
+    
+    <div class="section" style="text-align:right;">
+      <strong>for {{ invoice[1] }}</strong>
+        {% if signature_data %}
+    <div style="text-align:right; margin-top:2rem;">
+      <img src="{{ signature_data }}" alt="Signature" style="max-height:100px;"/>
+    </div>
+      {% endif %}
+      <strong>Authorised Signatory & Stamp</strong>
+    </div>
+
+    <div class="print-btn">
+      <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+  </div>
+</body>
+</html>

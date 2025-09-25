@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Search Invoices{% endblock %}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% block head %}
+  <style>
+    /* pull in the same CSS you used for invoices.html: */
+    .search-form {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .search-form input {
+      flex-grow: 1;
+      padding: 0.5rem;
+      border: 1px solid #ced4da;
+      border-radius: 0.375rem;
+    }
+    .btn-link {
+      background: none;
+      color: #007bff;
+      text-decoration: underline;
+      padding: 0;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <h2>Search Invoices</h2>
+
+  <form method="post"
+        action="{{ url_for('search_invoice') }}"
+        class="search-form">
+    <input type="text"
+           name="name"
+           placeholder="Customer name…"
+           required>
+    <button class="btn btn-sm btn-outline-primary"
+            type="submit">
+      🔍 Search
+    </button>
+    <a href="{{ url_for('view_invoices') }}" class="btn">
+      View All
+      </a>
+  </form>
+{% endblock %}

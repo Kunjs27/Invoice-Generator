@@ -1,0 +1,169 @@
+/*--------------------------------------------------------------
+  Variables & Global Reset
+--------------------------------------------------------------*/
+:root {
+  --color-primary:    #3498db;
+  --color-primary-dk: #2980b9;
+  --color-text:       #2c3e50;
+  --color-bg:         #f4f6f8;
+  --color-card:       #ffffff;
+  --color-border:     #e0e0e0;
+  --radius:           6px;
+  --transition:       0.3s ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  animation: fadeIn 0.5s ease-out both;
+}
+
+/*--------------------------------------------------------------
+  Layout
+--------------------------------------------------------------*/
+.wrapper {
+  display: flex;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.sidebar {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.main {
+  flex: 1;
+}
+
+/*--------------------------------------------------------------
+  Cards & Sections
+--------------------------------------------------------------*/
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  animation: fadeIn 0.5s ease-out both;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 2.2rem;
+}
+
+/*--------------------------------------------------------------
+  Forms & Inputs
+--------------------------------------------------------------*/
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+input[type="text"],
+input[type="date"],
+select,
+textarea {
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(52,152,219,0.2);
+}
+
+/*--------------------------------------------------------------
+  Buttons
+--------------------------------------------------------------*/
+.btn {
+  background-color: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 12px 20px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s var(--transition), background-color var(--transition), box-shadow var(--transition);
+}
+
+.btn:hover {
+  background-color: var(--color-primary-dk);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+/*--------------------------------------------------------------
+  Tables
+--------------------------------------------------------------*/
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  background: var(--color-card);
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background-color: var(--color-primary);
+  color: #fff;
+  padding: 12px;
+  text-align: left;
+}
+
+tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+td, th {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Optional “remove item” buttons in table cells */
+td button {
+  background-color: #e74c3c;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+td button:hover {
+  background-color: #c0392b;
+}
+
+/*--------------------------------------------------------------
+  Utility & Animations
+--------------------------------------------------------------*/
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrapper">
+    <div class="main">
+      <div class="card">
+        <h1>Login</h1>
+        
+        <form method="POST">
+          <label>
+            Username
+            <input type="text" name="username" required>
+          </label>
+          <label>
+            Password
+            <input type="password" name="password" required>
+          </label>
+          <div style="text-align:center;">
+            <button type="submit" class="btn">Log In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

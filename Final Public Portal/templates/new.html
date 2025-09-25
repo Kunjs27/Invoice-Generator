@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrapper">
+    <div class="main">
+      <div class="card">
+        <h1>Invoice #{{ invoice[0] }}</h1>
+        <p><strong>Date:</strong> {{ invoice[3] }}</p>
+        <p><strong>Customer:</strong> {{ invoice[1] }}</p>
+
+        {% if invoice[2] %}
+          <p><strong>Phone:</strong> {{ invoice[2] }}</p>
+        {% endif %}
+        {% if address %}
+          <p><strong>Address:</strong> {{ address }}</p>
+        {% endif %}
+        {% if pan %}
+          <p><strong>PAN / IT No:</strong> {{ pan }}</p>
+        {% endif %}
+        {% if email %}
+          <p><strong>Email:</strong> {{ email }}</p>
+        {% endif %}
+
+        <table border="1" cellspacing="0" cellpadding="8" width="100%">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>Unit Price</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td>{{ item[0] }}</td>
+              <td>{{ item[1] }}</td>
+              <td>{{ item[2] }}</td>
+              <td>{{ item[3] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <br>
+        <table cellspacing="0" cellpadding="8" align="right">
+          <tr>
+            <td><strong>Subtotal:</strong></td>
+            <td>{{ invoice[4] }}</td>
+          </tr>
+
+          {% if gst_applied %}
+          <tr>
+            <td><strong>GST (18%):</strong></td>
+            <td>{{ invoice[5] }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td><strong>GST:</strong></td>
+            <td>No GST applied</td>
+          </tr>
+          {% endif %}
+
+          <tr>
+            <td><strong>Total:</strong></td>
+            <td><strong>{{ invoice[6] }}</strong></td>
+          </tr>
+        </table>
+
+        <div style="clear: both;"></div>
+        <br><br>
+
+        <p><strong>Total in Words:</strong> {{ invoice_words }}</p>
+
+        <br><br>
+        <p><strong>Payment Details:</strong></p>
+        <ul>
+          <li><strong>Account Name:</strong> {{ account_name }}</li>
+          <li><strong>Bank Name:</strong> {{ bank_name }}</li>
+          <li><strong>Account No:</strong> {{ account_no }}</li>
+          <li><strong>IFSC Code:</strong> {{ ifsc }}</li>
+          <li><strong>UPI ID:</strong> {{ upi }}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

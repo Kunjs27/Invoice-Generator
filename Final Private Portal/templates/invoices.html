@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invoices</title>
+
+  <!-- sync theme from dashboard -->
+  <script>
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark-mode');
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary:    #6f42c1;
+      --on-primary: #fff;
+      --bg-light:   #f8f9fa;
+      --bg-dark:    #2b2b2b;
+      --text-light: #333;
+      --text-dark:  #eee;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg-light);
+      color: var(--text-light);
+      transition: background .3s, color .3s;
+    }
+    html.dark-mode body {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    .content-wrapper {
+      width: 100%;
+      max-width: 100%;
+      padding: 1rem 2rem;
+      box-sizing: border-box;
+      background: #fff;
+    }
+    html.dark-mode .content-wrapper {
+      background: #333;
+    }
+
+    .btn {
+      display: inline-block;
+      margin: 0 .5rem .5rem 0;
+      padding: .5rem 1rem;
+      font-size: .9rem;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: none;
+      border-radius: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn:hover { background: #5a34a0; }
+
+    .search-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+    .search-form input {
+      flex: 1 1 200px;
+      padding: .5rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #fff;
+      color: inherit;
+    }
+    html.dark-mode .search-form input {
+      background: #555;
+      border-color: #666;
+      color: #eee;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    html.dark-mode .table-wrapper {
+      background: #444;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    thead th {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: .8rem 1rem;
+      text-align: left;
+    }
+    tbody tr:nth-child(odd) {
+      background: var(--bg-light);
+    }
+    html.dark-mode tbody tr:nth-child(odd) {
+      background: #333;
+    }
+    tbody tr:nth-child(even) {
+      background: #fff;
+    }
+    html.dark-mode tbody tr:nth-child(even) {
+      background: #3a3a3a;
+    }
+    th, td {
+      padding: .75rem 1rem;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .btn-view {
+      padding: .4rem .8rem;
+      font-size: .85rem;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: 4px;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-delete {
+      padding: .4rem .8rem;
+      font-size: .85rem;
+      background: #dc3545;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .payment-status {
+  background-color: #2d2d2d;
+  font-weight: bold;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  outline: none; /* ✅ removes white border when clicked */
+  box-shadow: none; /* ✅ removes any glow/outline in some browsers */
+  color: white; /* default text color before JS updates it */
+}
+
+
+.payment-status option {
+  background-color: #2d2d2d;
+  color: white;
+  font-weight: bold;
+}
+
+
+.payment-status option[value="paid"] {
+  color: #28a745;
+}
+
+.payment-status option[value="not_paid"] {
+  color: #ff4d4f;
+}
+.filter-dropdown {
+  background-color: #7b3fe4;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: 10px;
+}
+.filter-dropdown option {
+  background-color: #2d2d2d;
+  color: white;
+}
+
+  </style>
+</head>
+
+<body>
+  <div class="content-wrapper">
+    <a href="{{ url_for('dashboard') }}" class="btn">⬅ Back to Dashboard</a>
+    <button class="btn" onclick="location.reload()">🔄 Refresh</button>
+    <h2>Invoices</h2>
+
+    <form method="post" action="{{ url_for('search_invoice') }}" class="search-form">
+      <input type="text" name="name" placeholder="Search by customer…" required>
+      <button type="submit" class="btn">Search</button>
+    </form>
+
+    <select id="status-filter" class="btn">
+      <option value="all">Filter: All</option>
+      <option value="paid">Paid</option>
+      <option value="not_paid">Not Paid</option>
+    </select>
+
+    <!-- Wrap the table in a form to select for Payment Sheet -->
+    <form method="post" action="{{ url_for('select_payments') }}">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                <input type="checkbox" id="chk-all"
+                  onclick="document
+                    .querySelectorAll('.row-chk')
+                    .forEach(cb => cb.checked = this.checked)">
+              </th>
+              <th>ID</th><th>Customer</th><th>Description</th><th>Date</th>
+              <th>Invoice ID</th><th>Subtotal</th><th>GST</th><th>Total</th>
+              <th>Invoice</th><th>Action</th><th>Payment status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in invoices %}
+            <tr data-status="{{ inv.status }}">
+              <td>
+                <input
+                  type="checkbox"
+                  class="row-chk"
+                  name="selected_ids"
+                  value="{{ inv.invoice_id }}">
+              </td>
+              <td>{{ inv.invoice_id }}</td>
+              <td>{{ inv.customer_name }}</td>
+              <td>{{ inv.description or '–' }}</td>
+              <td>{{ inv.date }}</td>
+              <td>{{ inv.display_id }}</td>
+              <td>₹{{ "%.2f"|format(inv.subtotal) }}</td>
+              <td>₹{{ "%.2f"|format(inv.gst) }}</td>
+              <td>₹{{ "%.2f"|format(inv.total_amount) }}</td>
+              <td>
+                <a href="{{ url_for('print_invoice_pdf', invoice_id=inv.invoice_id) }}"
+                   class="btn" target="_blank">View PDF</a>
+              </td>
+              <td>
+                <form method="post"
+                      action="{{ url_for('delete_invoice', invoice_id=inv.invoice_id) }}"
+                      onsubmit="return confirm('Delete invoice #{{ inv.invoice_id }}?')">
+                  <button type="submit" class="btn-delete">Delete</button>
+                </form>
+              </td>
+              <td>
+                <form action="{{ url_for('update_status', invoice_id=inv.invoice_id) }}"
+                      method="post">
+                  <select name="status" class="payment-status"
+                          onchange="
+                            if (this.value==='paid') {
+                              if (confirm('Mark invoice #{{ inv.invoice_id }} as PAID?')) {
+                                this.form.submit();
+                              } else {
+                                this.value='not_paid';
+                              }
+                            } else {
+                              alert('Cannot revert a paid invoice');
+                              this.value='paid';
+                            }
+                          ">
+                    <option value="not_paid"
+                      {% if not inv.paid %}selected{% endif %}>
+                      Not Paid
+                    </option>
+                    <option value="paid"
+                      {% if inv.paid %}selected{% endif %}>
+                      Paid
+                    </option>
+                  </select>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <button type="submit" class="btn">
+        ✅ Add selected to Payment Sheet
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // colorize & disable paid rows
+    document.querySelectorAll('.payment-status').forEach(select => {
+      if (select.value==='paid') {
+        select.style.color='#28a745';
+        select.disabled = true;
+      } else {
+        select.style.color='#ff4d4f';
+      }
+    });
+
+    // filter logic
+    const filter = document.getElementById('status-filter');
+    filter.addEventListener('change', ()=> {
+      const val = filter.value;
+      document.querySelectorAll('table tbody tr').forEach(row=>{
+        const st = row.getAttribute('data-status');
+        row.style.display = (val==='all'||st===val) ? '' : 'none';
+      });
+    });
+    filter.dispatchEvent(new Event('change'));
+  </script>
+</body>
+</html>

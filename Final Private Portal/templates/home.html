@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Invoice Home</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <style>
+      .container {
+        display: flex;
+        margin: 20px;
+      }
+
+      .sidebar {
+        width: 25%;
+        padding: 20px;
+        border: 2px solid #ccc;
+        background-color: #ffffff;
+        box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        margin-right: 20px;
+        height: fit-content;
+      }
+
+      .main-content {
+        flex: 1;
+        padding: 20px;
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>3FOLKS-MEDIA Invoice Portal</h1>
+
+    <div class="container">
+      <!-- Sidebar with Search and View -->
+      <div class="sidebar">
+        <h3>Search Invoice</h3>
+        <form method="POST" action="{{ url_for('search_invoice') }}">
+          <input type="text" name="name" placeholder="Customer name" required />
+          <input type="submit" value="Search" />
+        </form>
+
+        <hr />
+
+        <h3>All Invoices</h3>
+        <a href="{{ url_for('view_invoices') }}">View All Invoices</a>
+      </div>
+    </div>
+  </body>
+</html>

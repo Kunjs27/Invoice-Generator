@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard – Invoice Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    :root {
+      --primary:    #6f42c1;
+      --on-primary: #fff;
+      --bg-light:   #f8f9fa;
+      --bg-dark:    #2b2b2b;
+      --card-light: #fff;
+      --card-dark:  #3a3a3a;
+      --text-light: #333;
+      --text-dark:  #eee;
+    }
+
+    /* ─── Base Styles ───────────────────────────────── */
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: var(--bg-light);
+      color: var(--text-light);
+      transition: background .3s, color .3s;
+    }
+    html.dark-mode body {
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    .wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+    @media (max-width: 768px) {
+      .wrapper {
+        flex-direction: column;
+      }
+    }
+
+    /* ─── Sidebar ─────────────────────────────────── */
+    .sidebar {
+      width: 240px;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+      }
+    }
+    .sidebar p {
+      margin-bottom: 1rem;
+    }
+    .sidebar .btn {
+      display: block;
+      width: 100%;
+      margin-bottom: .5rem;
+      padding: .5rem;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: none;
+      border-radius: 4px;
+      text-align: left;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .sidebar .btn:hover {
+      background: #5a34a0;
+    }
+
+    /* ─── Main Area ──────────────────────────────── */
+    .main {
+      flex: 1;
+      padding: 1.5rem;
+      box-sizing: border-box;
+    }
+
+    /* ─── Cards & Grid ──────────────────────────── */
+    .card {
+      background: var(--card-light);
+      padding: 1rem;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+      color: var(--text-light);
+    }
+    html.dark-mode .card {
+      background: var(--card-dark);
+      padding: 1rem;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      margin-bottom: 1.5rem;
+      color: var(--text-dark);
+    }
+    .card h1,
+    .card h2,
+    .card p,
+    .card ul,
+    .card li {
+      color: inherit;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 600px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ─── Progress Bar ─────────────────────────── */
+    .progress-container {
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      height: 10px;
+      margin-top: .5rem;
+    }
+    .progress-bar {
+      background: var(--primary);
+      height: 100%;
+      width: 0;
+      transition: width .6s ease;
+    }
+
+    /* ─── Theme Toggle ─────────────────────────── */
+    button#theme-toggle {
+      float: right;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: none;
+      padding: .4rem .8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    /* ─── Table Styling ────────────────────────── */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 2rem;
+    }
+    thead th {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: .8rem 1rem;
+      text-align: left;
+    }
+    tbody tr:nth-child(odd) {
+      background: var(--bg-light);
+    }
+    html.dark-mode tbody tr:nth-child(odd) {
+      background: #333;
+    }
+    tbody tr:nth-child(even) {
+      background: var(--card-light);
+    }
+    html.dark-mode tbody tr:nth-child(even) {
+      background: var(--card-dark);
+    }
+    th, td {
+      padding: .6rem 1rem;
+      border-bottom: 1px solid #ddd;
+    }
+  </style>
+</head>
+
+<body>
+  <script>
+    // initial theme sync
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark-mode');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      // Theme toggle
+      const btn = document.getElementById('theme-toggle');
+      btn.addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark-mode');
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+      });
+      // Progress bar fill
+      const bar = document.getElementById('progress-bar');
+      if (bar) {
+        bar.style.width = (parseFloat(bar.dataset.pct) || 0) + '%';
+      }
+    });
+  </script>
+
+  <div class="wrapper">
+    <div class="sidebar">
+      <p>👤 Hello, <strong>{{ session.username }}</strong></p>
+      <a href="{{ url_for('search_invoice') }}" class="btn">🔍 Search Invoices</a>
+      <a href="{{ url_for('view_invoices') }}" class="btn">📄 View All Invoices</a>
+      <a href="{{ url_for('payment_sheet') }}" class="btn btn-secondary">💳Payment Sheet</a>
+      <a href="{{ url_for('dashboard_calendar') }}" class="btn">🗓️ Calendar View</a>
+
+      <hr>
+      <a href="{{ url_for('logout') }}" class="btn">🚪 Logout</a>
+    </div>
+
+    <div class="main">
+      <div class="card">
+        <h1>Sales Dashboard</h1>
+        <button id="theme-toggle">Toggle Theme</button>
+
+        <div class="card-grid">
+          <div class="card">
+            <h2>Expences</h2>
+            <div style="font-size:1.5rem; margin:.5rem 0;">
+              ₹{{ current[2] or 0 }} / ₹{{ monthly_target }}
+            </div>
+            <div class="progress-container">
+              <div id="progress-bar" class="progress-bar" data-pct="{{ ((current[2] or 0) / monthly_target * 100) | round(1) }}"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Average Order Value</h2>
+            <div style="font-size:1.5rem; margin:.5rem 0;">₹{{ aov }}</div>
+          </div>
+          <div class="card">
+            <h2>Top Customers</h2>
+            <ul>
+              {% for name,total in top_customers %}
+              <li>{{ name }} — ₹{{ "%.2f"|format(total) }}</li>
+              {% else %}
+              <li><em>No invoices this month</em></li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        {% if current %}
+        <div style="margin-bottom:1rem;">
+          <strong>This Month ({{ current[0] }})</strong><br>
+          Customers: {{ current[1] }}<br>
+          Sales: ₹{{ "%.2f"|format(current[2]) }}
+        </div>
+        {% endif %}
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th><th>Customers</th><th>Sales (₹)</th><th>Invoices</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for month,cust,sale,inv_count in monthly %}
+              <tr>
+                <td>{{ month }}</td>
+                <td>{{ cust }}</td>
+                <td>₹{{ "%.2f"|format(sale) }}</td>
+                <td>{{ inv_count }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function downloadDashboardReport() {
+      const rows = Array.from(document.querySelectorAll('table tr'))
+        .map(r => Array.from(r.querySelectorAll('th,td'))
+                       .map(c => `"${c.innerText.replace(/"/g,'""').trim()}"`)
+                       .join(','));
+      const csv = rows.join('\n');
+      const blob = new Blob([csv], { type:'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'dashboard-report.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
